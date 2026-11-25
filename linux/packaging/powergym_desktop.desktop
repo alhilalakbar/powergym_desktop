@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Power Gym Desktop
+Comment=Power Gym Management System
+Exec=/home/hillal/power-gym/frontend/desktop/powergym_desktop/build/linux/x64/release/bundle/powergym_desktop
+Path=/home/hillal/power-gym/frontend/desktop/powergym_desktop/build/linux/x64/release/bundle
+Icon=/home/hillal/power-gym/frontend/desktop/powergym_desktop/build/linux/x64/release/bundle/share/icons/hicolor/512x512/apps/powergym.png
+Terminal=false
+Categories=Office;
+StartupNotify=true
