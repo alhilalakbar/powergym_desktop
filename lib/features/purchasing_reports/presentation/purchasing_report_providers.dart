@@ -1,0 +1,92 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/network/network_providers.dart';
+import '../../master_data/data/master_data_models.dart';
+import '../../master_data/presentation/master_data_page.dart';
+import '../data/purchasing_report_models.dart';
+import '../data/purchasing_report_repository.dart';
+
+final purchasingReportRepositoryProvider = Provider<PurchasingReportRepository>(
+  (ref) => PurchasingReportRepository(ref.watch(apiClientProvider)),
+);
+
+class PurchasingReportFilter {
+  const PurchasingReportFilter({
+    this.page = 1,
+    this.dateFrom,
+    this.dateTo,
+    this.search,
+    this.receiptStatus,
+    this.paymentStatus,
+    this.purchaseStatus,
+    this.supplierId,
+    this.requestId,
+  });
+  final int page;
+  final String? dateFrom,
+      dateTo,
+      search,
+      receiptStatus,
+      paymentStatus,
+      purchaseStatus;
+  final int? supplierId, requestId;
+  PurchasingReportFilter copyWith({
+    int? page,
+    String? dateFrom,
+    String? dateTo,
+    String? search,
+    String? receiptStatus,
+    String? paymentStatus,
+    String? purchaseStatus,
+    int? supplierId,
+    int? requestId,
+    bool clearDateFrom = false,
+    bool clearDateTo = false,
+    bool clearSearch = false,
+    bool clearReceiptStatus = false,
+    bool clearPaymentStatus = false,
+    bool clearPurchaseStatus = false,
+  }) => PurchasingReportFilter(
+    page: page ?? this.page,
+    dateFrom: clearDateFrom ? null : dateFrom ?? this.dateFrom,
+    dateTo: clearDateTo ? null : dateTo ?? this.dateTo,
+    search: clearSearch ? null : search ?? this.search,
+    receiptStatus: clearReceiptStatus
+        ? null
+        : receiptStatus ?? this.receiptStatus,
+    paymentStatus: clearPaymentStatus
+        ? null
+        : paymentStatus ?? this.paymentStatus,
+    purchaseStatus: clearPurchaseStatus
+        ? null
+        : purchaseStatus ?? this.purchaseStatus,
+    supplierId: supplierId ?? this.supplierId,
+    requestId: requestId ?? this.requestId,
+  );
+}
+
+final purchasingReportListProvider = FutureProvider.autoDispose
+    .family<PageResult<PurchasingReportModel>, PurchasingReportFilter>(
+      (ref, filter) => ref
+          .watch(purchasingReportRepositoryProvider)
+          .list(
+            page: filter.page,
+            dateFrom: filter.dateFrom,
+            dateTo: filter.dateTo,
+            search: filter.search,
+            receiptStatus: filter.receiptStatus,
+            paymentStatus: filter.paymentStatus,
+            purchaseStatus: filter.purchaseStatus,
+            supplierId: filter.supplierId,
+            requestId: filter.requestId,
+          ),
+    );
+
+final purchasingReportDetailProvider = FutureProvider.autoDispose
+    .family<PurchasingReportModel, int>(
+      (ref, id) => ref.watch(purchasingReportRepositoryProvider).detail(id),
+    );
+
+final purchasingReportSupplierProvider = FutureProvider.autoDispose((ref) {
+  return ref.watch(masterDataRepositoryProvider).suppliers(page: 1);
+});
