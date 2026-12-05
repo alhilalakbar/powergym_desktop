@@ -7,11 +7,16 @@ import 'package:powergym_desktop/features/notifications/data/local/notification_
 import 'package:powergym_desktop/features/notifications/presentation/providers/active_notification_providers.dart';
 
 class ActiveNotificationState {
-  const ActiveNotificationState({required this.items, this.isStale = false});
+  const ActiveNotificationState({
+    required this.items,
+    this.unreadCount = 0,
+    this.isStale = false,
+  });
 
   const ActiveNotificationState.empty() : this(items: const []);
 
   final List<ActiveNotification> items;
+  final int unreadCount;
   final bool isStale;
 }
 
@@ -67,7 +72,11 @@ class ActiveNotificationController
         state = previous == null
             ? AsyncError<ActiveNotificationState>(error, stackTrace)
             : AsyncData(
-                ActiveNotificationState(items: previous.items, isStale: true),
+                ActiveNotificationState(
+                  items: previous.items,
+                  unreadCount: previous.unreadCount,
+                  isStale: true,
+                ),
               );
       }
     }
@@ -96,6 +105,13 @@ class ActiveNotificationController
     await refresh();
   }
 
+  Future<void> markRead(ActiveNotification item) async {
+    if (item.type != 'stock_minimum') return;
+    if (item.id == null) return;
+    await ref.read(activeNotificationRepositoryProvider).markRead(item.id!);
+    await refresh();
+  }
+
   Future<ActiveNotificationState> _load(
     int userId,
     NavigationRole? role,
@@ -110,9 +126,13 @@ class ActiveNotificationController
     _refreshInFlight = true;
     _inFlightGeneration = generation;
     try {
-      final items = await ref
-          .read(activeNotificationRepositoryProvider)
-          .fetchAll();
+      final repository = ref.read(activeNotificationRepositoryProvider);
+      final items = await repository.fetchAll(
+        includeStockMinimum: role == NavigationRole.admin,
+      );
+      final unreadCount = role == NavigationRole.admin
+          ? await repository.unreadCount()
+          : 0;
       if (!_isCurrent(userId, generation)) {
         return const ActiveNotificationState.empty();
       }
@@ -129,7 +149,7 @@ class ActiveNotificationController
           : items
                 .where((item) => item.status == 'pending')
                 .toList(growable: false);
-      return ActiveNotificationState(items: visible);
+      return ActiveNotificationState(items: visible, unreadCount: unreadCount);
     } finally {
       if (_inFlightGeneration == generation) {
         _refreshInFlight = false;

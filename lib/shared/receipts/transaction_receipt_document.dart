@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -40,6 +39,10 @@ class TransactionReceiptDocument {
     final width = paperWidthMm == 80 ? 80 : 58;
     final pageWidth = width == 80 ? 226.77 : 164.41;
     final contentWidth = pageWidth - 20;
+    final logoData = await rootBundle.load(
+      'assets/images/power_gym_receipt_logo.png',
+    );
+    final logo = pw.MemoryImage(logoData.buffer.asUint8List());
     final pdf = pw.Document();
     final label = _statusLabel(data.paymentStatus);
     final height = _pageHeight(data, contentWidth);
@@ -49,10 +52,13 @@ class TransactionReceiptDocument {
         build: (_) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
           children: [
-            pw.Text(
-              'POWER GYM',
-              textAlign: pw.TextAlign.center,
-              style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
+            pw.Center(
+              child: pw.Image(
+                logo,
+                width: 76,
+                height: 76,
+                fit: pw.BoxFit.contain,
+              ),
             ),
             pw.Text(
               copyLabel ?? data.receiptTitle,
@@ -64,6 +70,7 @@ class TransactionReceiptDocument {
             _row('Tanggal', formatApiDateTime(data.transactionDate)),
             if (data.memberName != null) _row('Member', data.memberName!),
             if (data.memberCode != null) _row('Kode member', data.memberCode!),
+            if (data.operatorName != null) _row('Operator', data.operatorName!),
             if (data.membershipPackage != null)
               _row('Paket', data.membershipPackage!),
             if (data.membershipDuration != null &&
@@ -158,6 +165,10 @@ class TransactionReceiptDocument {
     }
     if (data.memberCode != null) {
       height += _rowHeight('Kode member', data.memberCode!, rowValueWidth);
+    }
+
+    if (data.operatorName != null) {
+      height += _rowHeight('Operator', data.operatorName!, rowValueWidth);
     }
     if (data.membershipPackage != null) {
       height += _rowHeight('Paket', data.membershipPackage!, rowValueWidth);

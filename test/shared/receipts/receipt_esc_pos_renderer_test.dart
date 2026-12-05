@@ -36,17 +36,23 @@ ReceiptData _sales({
 );
 
 void main() {
-  test('starts with initialize, centers header, and feeds without cut', () {
-    final bytes = ReceiptEscPosRenderer.render(_sales());
-    expect(bytes.take(2), [0x1B, 0x40]);
-    expect(bytes, contains(0x1B));
-    expect(bytes, contains(0x0A));
-    expect(
-      bytes,
-      isNot(containsAllInOrder([0x1D, 0x56])),
-    ); // no GS V cut command
-    expect(bytes.sublist(bytes.length - 3), [0x0A, 0x0A, 0x0A]);
-  });
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'starts with initialize, centers header, and feeds without cut',
+    () async {
+      final bytes = await ReceiptEscPosRenderer.render(_sales());
+
+      expect(bytes.take(2), [0x1B, 0x40]);
+      expect(bytes, contains(0x1B));
+      expect(bytes, contains(0x0A));
+      expect(
+        bytes,
+        isNot(containsAllInOrder([0x1D, 0x56])),
+      ); // no GS V cut command
+      expect(bytes.sublist(bytes.length - 3), [0x0A, 0x0A, 0x0A]);
+    },
+  );
 
   test('uses effective columns for normal and double-width modes', () {
     expect(ReceiptEscPosRenderer.effectiveColumns(EscPosFontMode.normal), 32);
@@ -62,17 +68,20 @@ void main() {
     );
   });
 
-  test('keeps quantity, unit price, subtotal, and total in payload', () {
-    final text = latin1.decode(ReceiptEscPosRenderer.render(_sales()));
+  test('keeps quantity, unit price, subtotal, and total in payload', () async {
+    final bytes = await ReceiptEscPosRenderer.render(_sales());
+    final text = latin1.decode(bytes);
+
     expect(text, contains('2 x Rp350.000'));
     expect(text, contains('Rp700.000'));
     expect(text, contains('TOTAL'));
     expect(text, contains('BERHASIL'));
   });
 
-  test('sanitizes non-ASCII output without changing ReceiptData', () {
+  test('sanitizes non-ASCII output without changing ReceiptData', () async {
     final data = _sales(itemName: 'Produk – Premium × 3');
-    final text = latin1.decode(ReceiptEscPosRenderer.render(data));
+    final bytes = await ReceiptEscPosRenderer.render(data);
+    final text = latin1.decode(bytes);
 
     expect(text, contains('Produk ? Premium x 3'));
     expect(text, contains('Siti Zahra?'));
@@ -80,22 +89,21 @@ void main() {
     expect(data.memberName, 'Siti Zahraé');
   });
 
-  test('wraps long item names and supports pending status', () {
-    final text = latin1.decode(
-      ReceiptEscPosRenderer.render(
-        _sales(
-          itemName: 'Nama produk sangat panjang untuk thermal printer 58 mm',
-          status: ReceiptPaymentStatus.pending,
-        ),
+  test('wraps long item names and supports pending status', () async {
+    final bytes = await ReceiptEscPosRenderer.render(
+      _sales(
+        itemName: 'Nama produk sangat panjang untuk thermal printer 58 mm',
+        status: ReceiptPaymentStatus.pending,
       ),
     );
+    final text = latin1.decode(bytes);
 
     expect(text, contains('Nama produk sangat panjang'));
     expect(text, contains('BELUM DIBAYAR'));
     expect(text, isNot(contains('×')));
   });
 
-  test('renders membership metadata from ReceiptData', () {
+  test('renders membership metadata from ReceiptData', () async {
     final data = ReceiptData(
       kind: ReceiptKind.membershipPayment,
       receiptTitle: 'NOTA PEMBAYARAN MEMBERSHIP',
@@ -123,7 +131,9 @@ void main() {
         ),
       ],
     );
-    final text = latin1.decode(ReceiptEscPosRenderer.render(data));
+
+    final bytes = await ReceiptEscPosRenderer.render(data);
+    final text = latin1.decode(bytes);
 
     expect(text, contains('Paket Gym Premium'));
     expect(text, contains('Durasi:'));

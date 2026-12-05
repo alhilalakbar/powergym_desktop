@@ -290,9 +290,26 @@ class _MasterDataPageState extends ConsumerState<MasterDataPage> {
         ),
         AppTableColumn(
           label: 'Stok',
-          width: 70,
+          width: 100,
           numeric: true,
-          cell: (item, _) => text('${(item as ProductModel).stock}'),
+          cell: (item, _) {
+            final product = item as ProductModel;
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${product.stock}',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  'Minimum: ${product.minimumStock}',
+                  style: const TextStyle(fontSize: 10, color: Colors.grey),
+                ),
+              ],
+            );
+          },
         ),
         AppTableColumn(
           label: 'Status',

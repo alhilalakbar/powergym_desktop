@@ -12,7 +12,7 @@ import 'package:powergym_desktop/core/theme/app_spacing.dart';
 import 'package:powergym_desktop/shared/widgets/app_data_table.dart';
 import 'package:powergym_desktop/shared/widgets/feedback_dialog.dart';
 import 'package:powergym_desktop/shared/widgets/transaction_toolbar.dart';
-import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
 import 'package:powergym_desktop/features/master_data/presentation/pages/master_data_page.dart';
 import 'package:powergym_desktop/features/master_data/presentation/selection/selection_providers.dart';
 import 'package:powergym_desktop/shared/selection/selection_field.dart';
@@ -21,10 +21,9 @@ import 'package:powergym_desktop/features/membership_transactions/presentation/p
 import 'package:powergym_desktop/core/network/api_client.dart';
 import 'package:powergym_desktop/shared/receipts/transaction_print_service.dart';
 import 'package:powergym_desktop/shared/receipts/transaction_receipt_document.dart';
+import 'package:powergym_desktop/shared/receipts/receipt_viewer_dialog.dart';
 import 'package:powergym_desktop/shared/receipts/models/receipt_data.dart';
 import 'package:powergym_desktop/shared/receipts/receipt_esc_pos_renderer.dart';
-
-import 'package:pdfrx/pdfrx.dart';
 
 class MembershipPaymentsPage extends ConsumerStatefulWidget {
   const MembershipPaymentsPage({super.key});
@@ -409,10 +408,11 @@ class _MembershipPaymentsPageState
         proofAvailable: payment.proofAvailable,
         membership: membership,
       );
+
       final receiptData = receiptDataFromMembershipPayment(completePayment);
-      final result = await TransactionPrintService.printEscPosReceipt(
-        ReceiptEscPosRenderer.render(receiptData),
-      );
+      final bytes = await ReceiptEscPosRenderer.render(receiptData);
+      final result = await TransactionPrintService.printEscPosReceipt(bytes);
+
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(result.message ?? result.status.name)),
@@ -942,10 +942,11 @@ class _PaymentDetailDialogState extends ConsumerState<_PaymentDetailDialog> {
     if (!mounted) return;
     await showDialog<void>(
       context: context,
-      builder: (_) => _MembershipReceiptDialog(
+      builder: (_) => ReceiptViewerDialog(
         document: document,
         receiptData: receiptData,
-        code: payment!.code,
+        title: 'Nota ${payment!.code}',
+        filename: 'membership-${payment!.code}',
       ),
     );
   }
@@ -1078,74 +1079,6 @@ class _PaymentDetailDialogState extends ConsumerState<_PaymentDetailDialog> {
       if (mounted) setState(() => actionBusy = false);
     }
   }
-}
-
-class _MembershipReceiptDialog extends StatelessWidget {
-  const _MembershipReceiptDialog({
-    required this.document,
-    required this.receiptData,
-    required this.code,
-  });
-  final TransactionReceiptDocument document;
-  final ReceiptData receiptData;
-  final String code;
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text('Nota $code'),
-    content: SizedBox(
-      width: 219,
-      height: 560,
-      child: PdfViewer.data(document.pdfBytes, sourceName: code),
-    ),
-    actions: [
-      FilledButton.icon(
-        onPressed: () async {
-          final result = await TransactionPrintService.printEscPosReceipt(
-            ReceiptEscPosRenderer.render(receiptData),
-          );
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(result.message ?? result.status.name)),
-            );
-          }
-        },
-        icon: const Icon(Icons.print_outlined),
-        label: const Text('Cetak'),
-      ),
-      OutlinedButton.icon(
-        onPressed: () async {
-          try {
-            final saved = await FilePicker.saveFile(
-              fileName: 'Nota-Membership-${receiptData.transactionCode}.pdf',
-              bytes: document.pdfBytes,
-              mimeType: 'application/pdf',
-              dialogTitle: 'Simpan nota Membership sebagai PDF',
-            );
-            if (!context.mounted || saved == null) return;
-            await AppFeedback.showSuccess(
-              context,
-              title: 'Nota Tersimpan',
-              message: 'Nota Membership berhasil disimpan sebagai PDF.',
-            );
-          } catch (error) {
-            if (context.mounted) {
-              await AppFeedback.showException(
-                context,
-                title: 'Unduh Nota Gagal',
-                error: error,
-              );
-            }
-          }
-        },
-        icon: const Icon(Icons.download_outlined),
-        label: const Text('Unduh PDF'),
-      ),
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: const Text('Tutup'),
-      ),
-    ],
-  );
 }
 
 class _MembershipBinaryDialog extends StatelessWidget {

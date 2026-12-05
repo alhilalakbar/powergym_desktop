@@ -12,7 +12,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../shared/widgets/app_data_table.dart';
 import '../../../shared/widgets/feedback_dialog.dart';
 import '../../../shared/widgets/transaction_toolbar.dart';
-import '../../master_data/data/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
 import '../../master_data/presentation/master_data_page.dart';
 import '../../master_data/presentation/selection/selection_providers.dart';
 import '../../../shared/selection/selection_field.dart';

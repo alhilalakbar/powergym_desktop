@@ -1,11 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:powergym_desktop/features/visits/data/models/visit_models.dart';
-import 'package:powergym_desktop/features/visits/presentation/receipts/visit_receipt_document.dart';
+import 'package:powergym_desktop/shared/receipts/models/receipt_data.dart';
+import 'package:powergym_desktop/shared/receipts/transaction_print_service.dart';
 
 abstract interface class VisitPrintService {
   Future<PrintJobResult> print(VisitModel visit, {bool reprint = false});
@@ -32,67 +32,16 @@ class SystemVisitPrintService implements VisitPrintService {
 
   @override
   Future<PrintJobResult> print(VisitModel visit, {bool reprint = false}) async {
-    final document = await VisitReceiptDocument.fromVisit(
-      visit,
+    final result = await TransactionPrintService.printReceiptData(
+      receiptDataFromVisit(visit),
       paperWidthMm: paperWidthMm,
       copyLabel: reprint ? 'CETAK ULANG' : null,
     );
-    final directory = await getTemporaryDirectory();
-    final file = File('${directory.path}/visit-${visit.id}.pdf');
-    await file.writeAsBytes(document.pdfBytes, flush: true);
-    try {
-      if (Platform.isLinux) {
-        final printer = await _selectedPrinter();
-        final args = <String>['-o', 'media=Custom.${paperWidthMm}x200mm'];
-        if (printer != null && printer.isNotEmpty) {
-          args.insertAll(0, ['-d', printer]);
-        }
-        args.add(file.path);
-        final result = await Process.run('lp', args);
-        if (result.exitCode == 0) {
-          return const PrintJobResult(
-            PrintJobStatus.submitted,
-            'Print job diterima CUPS.',
-          );
-        }
-        return PrintJobResult(
-          PrintJobStatus.rejected,
-          '${result.stderr}'.trim(),
-        );
-      }
-      if (Platform.isWindows) {
-        final response = await _channel.invokeMethod<Object?>('printPdf', {
-          'bytes': document.pdfBytes,
-          'printer': await _selectedPrinter(),
-        });
-        return response == true
-            ? const PrintJobResult(
-                PrintJobStatus.submitted,
-                'Print job diserahkan ke Windows Print Spooler.',
-              )
-            : const PrintJobResult(
-                PrintJobStatus.rejected,
-                'Windows Print Spooler menolak print job.',
-              );
-      }
-      return const PrintJobResult(
-        PrintJobStatus.unavailable,
-        'Platform tidak didukung.',
-      );
-    } on MissingPluginException {
-      return const PrintJobResult(
-        PrintJobStatus.unavailable,
-        'Adapter printer Windows belum tersedia.',
-      );
-    } on ProcessException catch (error) {
-      return PrintJobResult(PrintJobStatus.unavailable, error.message);
-    } finally {
-      try {
-        await file.delete();
-      } catch (_) {
-        // Temporary cleanup failure must not change the print result.
-      }
-    }
+    return PrintJobResult(switch (result.status) {
+      ReceiptPrintJobStatus.submittedToCups => PrintJobStatus.submitted,
+      ReceiptPrintJobStatus.jobRejected => PrintJobStatus.rejected,
+      _ => PrintJobStatus.unavailable,
+    }, result.message);
   }
 
   @override
@@ -140,10 +89,5 @@ class SystemVisitPrintService implements VisitPrintService {
       operatorName: 'Power Gym',
     );
     await print(visit);
-  }
-
-  Future<String?> _selectedPrinter() async {
-    final preferences = await SharedPreferences.getInstance();
-    return preferences.getString('visit_printer_name') ?? defaultPrinter();
   }
 }

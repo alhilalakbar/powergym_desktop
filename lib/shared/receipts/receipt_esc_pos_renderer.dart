@@ -1,5 +1,6 @@
-import 'dart:typed_data';
+import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:powergym_desktop/core/formatters/currency_formatter.dart';
 import 'package:powergym_desktop/core/formatters/date_time_formatter.dart';
 import 'package:powergym_desktop/shared/receipts/models/receipt_data.dart';
@@ -13,22 +14,21 @@ class ReceiptEscPosRenderer {
   static const List<int> _center = [0x1B, 0x61, 0x01];
   static const List<int> _boldOn = [0x1B, 0x45, 0x01];
   static const List<int> _boldOff = [0x1B, 0x45, 0x00];
-  static const List<int> _normalSize = [0x1D, 0x21, 0x00];
-  static const List<int> _doubleWidthHeight = [0x1D, 0x21, 0x11];
   static const List<int> _feed = [0x0A, 0x0A, 0x0A];
+  static const _logoAssetPath = 'assets/images/power_gym_receipt_logo.png';
 
-  static Uint8List render(ReceiptData data) =>
-      Uint8List.fromList(renderBytes(data));
+  static Future<Uint8List> render(
+    ReceiptData data, {
+    String? copyLabel,
+  }) async => Uint8List.fromList(await renderBytes(data, copyLabel: copyLabel));
 
-  static List<int> renderBytes(ReceiptData data) {
+  static Future<List<int>> renderBytes(
+    ReceiptData data, {
+    String? copyLabel,
+  }) async {
     final out = <int>[..._initialize];
-    out.addAll(_center);
-    out.addAll(_boldOn);
-    out.addAll(_doubleWidthHeight);
-    out.addAll(_text('POWER GYM', mode: EscPosFontMode.doubleWidthAndHeight));
-    out.addAll(_normalSize);
-    out.addAll(_boldOff);
-    out.addAll(_centerText(data.receiptTitle));
+    out.addAll(await _logoBytes());
+    out.addAll(_centerText(copyLabel ?? data.receiptTitle));
     out.addAll(_divider());
     out.addAll(_left);
     out.addAll(_line('Kode', data.transactionCode));
@@ -39,6 +39,9 @@ class ReceiptEscPosRenderer {
     }
     if (data.memberCode != null) {
       out.addAll(_line('Kode member', data.memberCode!));
+    }
+    if (data.operatorName != null) {
+      out.addAll(_line('Operator', data.operatorName!));
     }
     if (data.membershipPackage != null) {
       out.addAll(_line('Paket', data.membershipPackage!));
@@ -91,6 +94,64 @@ class ReceiptEscPosRenderer {
     out.addAll(_left);
     out.addAll(_feed);
     return out;
+  }
+
+  static Future<List<int>> _logoBytes() async {
+    final asset = await rootBundle.load(_logoAssetPath);
+    final codec = await ui.instantiateImageCodec(
+      asset.buffer.asUint8List(),
+      targetWidth: 180,
+    );
+    try {
+      final frame = await codec.getNextFrame();
+      final image = frame.image;
+      try {
+        final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+        if (data == null) return const [];
+        final width = image.width;
+        final height = image.height;
+        final rowBytes = (width + 7) ~/ 8;
+        final pixels = data.buffer.asUint8List(
+          data.offsetInBytes,
+          data.lengthInBytes,
+        );
+        final raster = List<int>.filled(rowBytes * height, 0);
+        for (var y = 0; y < height; y++) {
+          for (var x = 0; x < width; x++) {
+            final index = (y * width + x) * 4;
+            final alpha = pixels[index + 3];
+            final luminance =
+                ((pixels[index] * 299 +
+                            pixels[index + 1] * 587 +
+                            pixels[index + 2] * 114) ~/
+                        1000 *
+                        alpha +
+                    255 * (255 - alpha)) ~/
+                255;
+            if (luminance < 180)
+              raster[y * rowBytes + x ~/ 8] |= 1 << (7 - x % 8);
+          }
+        }
+        return [
+          ..._center,
+          0x1D,
+          0x76,
+          0x30,
+          0x00,
+          rowBytes & 0xFF,
+          rowBytes >> 8,
+          height & 0xFF,
+          height >> 8,
+          ...raster,
+          ..._left,
+          0x0A,
+        ];
+      } finally {
+        image.dispose();
+      }
+    } finally {
+      codec.dispose();
+    }
   }
 
   static int effectiveColumns(EscPosFontMode mode) {

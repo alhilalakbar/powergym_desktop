@@ -5,6 +5,8 @@ import 'package:path_provider/path_provider.dart';
 
 import 'package:powergym_desktop/shared/receipts/transaction_receipt_document.dart';
 import 'package:powergym_desktop/shared/receipts/receipt_printer_config.dart';
+import 'package:powergym_desktop/shared/receipts/models/receipt_data.dart';
+import 'package:powergym_desktop/shared/receipts/receipt_esc_pos_renderer.dart';
 
 abstract interface class ReceiptProcessRunner {
   Future<ProcessResult> run(String executable, List<String> arguments);
@@ -130,6 +132,18 @@ class TransactionPrintService {
         await file.delete();
       } catch (_) {}
     }
+  }
+
+  static Future<ReceiptPrintResult> printReceiptData(
+    ReceiptData data, {
+    int paperWidthMm = ReceiptPrinterConfig.paperWidthMm,
+    String? copyLabel,
+  }) async {
+    final bytes = await ReceiptEscPosRenderer.render(
+      data,
+      copyLabel: copyLabel,
+    );
+    return printEscPosReceipt(bytes);
   }
 
   static Future<ReceiptPrintResult?> _validateQueue(

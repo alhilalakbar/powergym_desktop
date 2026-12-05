@@ -1,5 +1,5 @@
 import 'package:powergym_desktop/core/network/api_client.dart';
-import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
 
 class MasterDataRepository {
   MasterDataRepository(this._api);
@@ -21,12 +21,17 @@ class MasterDataRepository {
     String? search,
     int? categoryId,
     String status = 'aktif',
+    bool lowStockOnly = false,
   }) => _list(
     'produk',
     page,
     search,
     ProductModel.fromJson,
-    extra: {'id_kategori_produk': categoryId, 'status_produk': status},
+    extra: {
+      'id_kategori_produk': categoryId,
+      'status_produk': status,
+      if (lowStockOnly) 'low_stock_only': true,
+    },
   );
 
   Future<PageResult<ProductModel>> cashierProducts({

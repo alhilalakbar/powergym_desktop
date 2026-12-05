@@ -1,5 +1,6 @@
 class ActiveNotification {
   const ActiveNotification({
+    this.id,
     required this.eventKey,
     required this.type,
     required this.title,
@@ -9,9 +10,16 @@ class ActiveNotification {
     required this.entityCode,
     required this.status,
     required this.createdAt,
+    this.productName,
+    this.stockActual,
+    this.stockMinimum,
+    this.stockShortage,
+    this.readAt,
+    this.action,
   });
 
   final String eventKey;
+  final int? id;
   final String type;
   final String title;
   final String message;
@@ -20,6 +28,12 @@ class ActiveNotification {
   final String entityCode;
   final String status;
   final String? createdAt;
+  final String? productName;
+  final int? stockActual;
+  final int? stockMinimum;
+  final int? stockShortage;
+  final String? readAt;
+  final String? action;
 
   factory ActiveNotification.fromJson(Object? value) {
     if (value is! Map) {
@@ -44,6 +58,7 @@ class ActiveNotification {
     }
 
     return ActiveNotification(
+      id: (map['id'] as num?)?.toInt(),
       eventKey: requiredString('event_key'),
       type: requiredString('type'),
       title: requiredString('title'),
@@ -53,6 +68,12 @@ class ActiveNotification {
       entityCode: requiredString('entity_code'),
       status: requiredString('status'),
       createdAt: createdAt as String?,
+      productName: map['product_name'] as String?,
+      stockActual: (map['stock_actual'] as num?)?.toInt(),
+      stockMinimum: (map['stock_minimum'] as num?)?.toInt(),
+      stockShortage: (map['stock_shortage'] as num?)?.toInt(),
+      readAt: map['read_at'] as String?,
+      action: map['action'] as String?,
     );
   }
 }

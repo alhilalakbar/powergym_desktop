@@ -14,7 +14,7 @@ import 'package:powergym_desktop/shared/widgets/app_data_table.dart';
 import 'package:powergym_desktop/shared/widgets/feedback_dialog.dart';
 import 'package:powergym_desktop/shared/widgets/transaction_toolbar.dart';
 import 'package:powergym_desktop/features/authentication/presentation/providers/auth_providers.dart';
-import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
 
 import 'package:powergym_desktop/features/master_data/presentation/selection/selection_providers.dart';
 
@@ -546,6 +546,11 @@ class _PurchaseRequestFormState extends State<PurchaseRequestForm> {
         );
         return;
       }
+      final capacityError = _capacityError(row, quantity);
+      if (capacityError != null) {
+        setState(() => error = capacityError);
+        return;
+      }
       details.add({
         'id_produk': row.productId,
         'jumlah_diminta': quantity,
@@ -582,6 +587,21 @@ class _PurchaseRequestFormState extends State<PurchaseRequestForm> {
         );
       }
     }
+  }
+
+  String? _capacityError(_RequestRow row, int? quantity) {
+    final product = row.product;
+    if (product == null || quantity == null) return null;
+    if (!product.capacityAvailable) {
+      return 'Kapasitas pembelian belum tersedia. Produk tidak dapat diajukan.';
+    }
+    if (product.purchaseCapacity <= 0) {
+      return 'Produk sudah mencapai batas stok maksimum dan tidak dapat diajukan.';
+    }
+    if (quantity > product.purchaseCapacity) {
+      return 'Jumlah permintaan melebihi batas stok maksimum. Maksimal pembelian yang dapat diajukan adalah ${product.purchaseCapacity} unit.';
+    }
+    return null;
   }
 
   @override
@@ -624,13 +644,49 @@ class _PurchaseRequestFormState extends State<PurchaseRequestForm> {
                     ),
                     const SizedBox(width: 8),
                     SizedBox(
-                      width: 110,
-                      child: TextField(
-                        controller: entry.value.quantity,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Jumlah diminta',
-                        ),
+                      width: 270,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TextField(
+                            controller: entry.value.quantity,
+                            keyboardType: TextInputType.number,
+                            onChanged: (_) => setState(() {}),
+                            decoration: const InputDecoration(
+                              labelText: 'Jumlah diminta',
+                            ),
+                          ),
+                          if (entry.value.product != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              'Stok: ${entry.value.product!.stock} • Maks: ${entry.value.product!.maximumStock} • Dicadangkan: ${entry.value.product!.reservedStock} • Kapasitas: ${entry.value.product!.purchaseCapacity}',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            Builder(
+                              builder: (_) {
+                                final quantity = int.tryParse(
+                                  entry.value.quantity.text,
+                                );
+                                final message = _capacityError(
+                                  entry.value,
+                                  quantity,
+                                );
+                                if (message == null) {
+                                  return const SizedBox.shrink();
+                                }
+                                return Padding(
+                                  padding: const EdgeInsets.only(top: 3),
+                                  child: Text(
+                                    message,
+                                    style: const TextStyle(
+                                      color: AppColors.error,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                     IconButton(

@@ -11,7 +11,7 @@ import 'package:powergym_desktop/core/formatters/currency_formatter.dart';
 import 'package:powergym_desktop/core/formatters/date_time_formatter.dart';
 import 'package:powergym_desktop/shared/widgets/app_data_table.dart';
 import 'package:powergym_desktop/shared/widgets/transaction_toolbar.dart';
-import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
 import 'package:powergym_desktop/features/purchasing/shared/presentation/widgets/purchase_status_badge.dart';
 import 'package:powergym_desktop/features/purchasing/requests/presentation/dialogs/purchase_document_preview_dialog.dart';
 import 'package:powergym_desktop/features/purchasing_reports/data/models/purchasing_report_models.dart';

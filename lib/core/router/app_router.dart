@@ -14,7 +14,6 @@ import 'package:powergym_desktop/features/members/presentation/pages/members_pag
 import 'package:powergym_desktop/core/navigation/app_navigation.dart';
 import 'package:powergym_desktop/features/recycle_bin/presentation/pages/recycle_bin_page.dart';
 import 'package:powergym_desktop/features/membership_transactions/presentation/pages/membership_payments_page.dart';
-import 'package:powergym_desktop/features/opening_stock/presentation/pages/opening_stock_page.dart';
 import 'package:powergym_desktop/features/purchasing/requests/presentation/pages/purchase_requests_page.dart';
 import 'package:powergym_desktop/features/purchasing/stock_purchases/presentation/pages/stock_purchase_detail_page.dart';
 import 'package:powergym_desktop/features/purchasing/stock_purchases/presentation/pages/stock_purchases_page.dart';
@@ -165,16 +164,16 @@ GoRouter createAppRouter(Ref ref) {
           ),
           GoRoute(
             path: '/products',
-            builder: (context, state) => const MasterDataPage(kind: 'products'),
+            builder: (context, state) => MasterDataPage(
+              kind: 'products',
+              initialLowStockOnly:
+                  state.uri.queryParameters['low_stock_only'] == 'true',
+            ),
           ),
           GoRoute(
             path: '/suppliers',
             builder: (context, state) =>
                 const MasterDataPage(kind: 'suppliers'),
-          ),
-          GoRoute(
-            path: '/opening-stock',
-            builder: (context, state) => const OpeningStockPage(),
           ),
           GoRoute(
             path: '/purchase-requests',

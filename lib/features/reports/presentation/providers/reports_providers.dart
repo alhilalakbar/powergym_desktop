@@ -5,7 +5,7 @@ import 'package:powergym_desktop/shared/models/pagination.dart';
 import 'package:powergym_desktop/features/reports/data/models/report_models.dart';
 import 'package:powergym_desktop/features/reports/data/repositories/report_repository.dart';
 import 'package:powergym_desktop/features/reports/data/models/report_module_models.dart';
-import 'package:powergym_desktop/features/master_data/data/repositories/master_data_repository.dart';
+import 'package:powergym_desktop/features/master_data/data/master_data_repository.dart';
 import 'package:powergym_desktop/features/master_data/presentation/providers/master_data_providers.dart';
 import 'package:powergym_desktop/features/user_management/data/repositories/user_management_repository.dart';
 import 'package:powergym_desktop/features/rfid_management/data/repositories/rfid_management_repository.dart';

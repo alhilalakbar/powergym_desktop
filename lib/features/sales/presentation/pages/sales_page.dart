@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:pdfrx/pdfrx.dart';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,7 +12,7 @@ import 'package:powergym_desktop/shared/widgets/app_data_table.dart';
 import 'package:powergym_desktop/shared/widgets/feedback_dialog.dart';
 import 'package:powergym_desktop/shared/widgets/transaction_toolbar.dart';
 import 'package:powergym_desktop/shared/utils/ui_copy.dart';
-import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
 import 'package:powergym_desktop/features/master_data/presentation/selection/selection_providers.dart';
 import 'package:powergym_desktop/shared/selection/selection_dialog.dart';
 import 'package:powergym_desktop/features/sales/data/models/sales_models.dart';
@@ -24,6 +22,7 @@ import 'package:powergym_desktop/shared/receipts/transaction_print_service.dart'
 import 'package:powergym_desktop/shared/receipts/transaction_receipt_document.dart';
 import 'package:powergym_desktop/shared/receipts/models/receipt_data.dart';
 import 'package:powergym_desktop/shared/receipts/receipt_esc_pos_renderer.dart';
+import 'package:powergym_desktop/shared/receipts/receipt_viewer_dialog.dart';
 
 class SalesPage extends ConsumerStatefulWidget {
   const SalesPage({super.key});
@@ -314,9 +313,10 @@ class _SalesPageState extends ConsumerState<SalesPage> {
     try {
       final sale = await ref.read(salesRepositoryProvider).sale(item.id);
       final receiptData = receiptDataFromSale(sale);
-      final result = await TransactionPrintService.printEscPosReceipt(
-        ReceiptEscPosRenderer.render(receiptData),
-      );
+
+      final bytes = await ReceiptEscPosRenderer.render(receiptData);
+      final result = await TransactionPrintService.printEscPosReceipt(bytes);
+
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(result.message ?? result.status.name)),
@@ -727,7 +727,19 @@ class _SaleDetailDialogState extends ConsumerState<_SaleDetailDialog> {
           subtitle: Text(
             '${detail.quantity} × ${formatRupiahValue(detail.unitPrice)}',
           ),
-          trailing: Text(formatRupiahValue(detail.subtotal)),
+          trailing: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(formatRupiahValue(detail.subtotal)),
+              Text(
+                detail.hppComplete && detail.hpp != null
+                    ? 'HPP ${formatRupiahValue(detail.hpp!)}'
+                    : 'HPP tidak lengkap',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
         ),
       ),
       const Divider(),
@@ -744,7 +756,7 @@ class _SaleDetailDialogState extends ConsumerState<_SaleDetailDialog> {
     if (!mounted) return;
     await showDialog<void>(
       context: context,
-      builder: (_) => _ReceiptDialog(
+      builder: (_) => ReceiptViewerDialog(
         document: document,
         receiptData: receiptData,
         title: 'Nota ${sale!.code}',
@@ -851,75 +863,6 @@ class _SaleDetailDialogState extends ConsumerState<_SaleDetailDialog> {
       if (mounted) setState(() => busy = false);
     }
   }
-}
-
-class _ReceiptDialog extends StatelessWidget {
-  const _ReceiptDialog({
-    required this.document,
-    required this.receiptData,
-    required this.title,
-    required this.filename,
-  });
-  final TransactionReceiptDocument document;
-  final ReceiptData receiptData;
-  final String title, filename;
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(title),
-    content: SizedBox(
-      width: 320,
-      height: 520,
-      child: PdfViewer.data(document.pdfBytes, sourceName: filename),
-    ),
-    actions: [
-      FilledButton.icon(
-        onPressed: () async {
-          final result = await TransactionPrintService.printEscPosReceipt(
-            ReceiptEscPosRenderer.render(receiptData),
-          );
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(result.message ?? result.status.name)),
-            );
-          }
-        },
-        icon: const Icon(Icons.print_outlined),
-        label: const Text('Cetak'),
-      ),
-      OutlinedButton.icon(
-        onPressed: () async {
-          try {
-            final saved = await FilePicker.saveFile(
-              fileName: 'Nota-${receiptData.transactionCode}.pdf',
-              bytes: document.pdfBytes,
-              mimeType: 'application/pdf',
-              dialogTitle: 'Simpan nota Sales sebagai PDF',
-            );
-            if (!context.mounted || saved == null) return;
-            await AppFeedback.showSuccess(
-              context,
-              title: 'Nota Tersimpan',
-              message: 'Nota Sales berhasil disimpan sebagai PDF.',
-            );
-          } catch (error) {
-            if (context.mounted) {
-              await AppFeedback.showException(
-                context,
-                title: 'Unduh Nota Gagal',
-                error: error,
-              );
-            }
-          }
-        },
-        icon: const Icon(Icons.download_outlined),
-        label: const Text('Unduh PDF'),
-      ),
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: const Text('Tutup'),
-      ),
-    ],
-  );
 }
 
 class _BinaryPreviewDialog extends StatelessWidget {

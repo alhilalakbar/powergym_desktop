@@ -9,7 +9,7 @@ import 'package:powergym_desktop/features/master_data/presentation/pages/master_
 import 'package:powergym_desktop/shared/widgets/app_data_table.dart';
 import 'package:powergym_desktop/shared/widgets/feedback_dialog.dart';
 import 'package:powergym_desktop/shared/widgets/transaction_toolbar.dart';
-import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
 
 class RecycleBinPage extends ConsumerStatefulWidget {
   const RecycleBinPage({super.key});
@@ -180,12 +180,16 @@ class _RecycleBinPageState extends ConsumerState<RecycleBinPage> {
                       AppTableColumn(
                         label: 'Aksi',
                         width: 80,
-                        cell: (row, _) => TextButton(
+                        cell: (row, _) => IconButton(
+                          tooltip: 'Pulihkan data',
                           onPressed: () => _restore(
                             row['type'] as String,
                             _data(row)['id'] as int,
                           ),
-                          child: const Text('Pulihkan'),
+                          icon: const Icon(
+                            Icons.restore,
+                            color: Colors.white70,
+                          ),
                         ),
                       ),
                     ],

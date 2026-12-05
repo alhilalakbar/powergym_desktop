@@ -9,6 +9,8 @@ import 'package:powergym_desktop/core/formatters/date_time_formatter.dart';
 import 'package:powergym_desktop/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:powergym_desktop/features/dashboard/data/models/dashboard_models.dart';
 import 'package:powergym_desktop/features/dashboard/presentation/providers/dashboard_providers.dart';
+import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
+import 'package:go_router/go_router.dart';
 
 class DashboardPage extends ConsumerStatefulWidget {
   const DashboardPage({super.key});
@@ -35,6 +37,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         ),
       ),
     );
+    final lowStockProducts = role == 'Owner' || role == 'Admin'
+        ? ref.watch(lowStockProductsProvider)
+        : const AsyncData<List<ProductModel>>(<ProductModel>[]);
     ref.listen(dashboardProvider(_dashboardQuery), (_, next) {
       final error = next.error;
       if (error is UnauthorizedException) {
@@ -55,7 +60,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                   : 'Dashboard tidak dapat dimuat.',
               onRetry: () => ref.invalidate(dashboardProvider(_dashboardQuery)),
             ),
-            data: (data) => _DashboardContent(
+              data: (data) => _DashboardContent(
               data: data,
               role: role,
               period: _period,
@@ -68,9 +73,10 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
               onRefresh: () =>
                   ref.invalidate(dashboardProvider(_dashboardQuery)),
               ownerSection: _ownerSection,
-              onOwnerSectionChanged: (value) =>
-                  setState(() => _ownerSection = value),
-            ),
+                onOwnerSectionChanged: (value) =>
+                    setState(() => _ownerSection = value),
+                lowStockProducts: lowStockProducts,
+              ),
           ),
         ],
       ),
@@ -127,6 +133,7 @@ class _DashboardContent extends StatelessWidget {
     required this.onRefresh,
     required this.ownerSection,
     required this.onOwnerSectionChanged,
+    required this.lowStockProducts,
   });
 
   final DashboardData data;
@@ -137,6 +144,7 @@ class _DashboardContent extends StatelessWidget {
   final VoidCallback onRefresh;
   final String ownerSection;
   final ValueChanged<String> onOwnerSectionChanged;
+  final AsyncValue<List<ProductModel>> lowStockProducts;
 
   @override
   Widget build(BuildContext context) {
@@ -204,6 +212,10 @@ class _DashboardContent extends StatelessWidget {
           _AdminDashboard(data: data)
         else
           _KasirDashboard(data: data),
+        if (role == 'Owner' || role == 'Admin') ...[
+          const SizedBox(height: AppSpacing.xl),
+          _LowStockProductsPanel(products: lowStockProducts),
+        ],
         if (data.alerts.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xl),
           _AlertPanel(alerts: data.alerts),
@@ -211,6 +223,58 @@ class _DashboardContent extends StatelessWidget {
       ],
     );
   }
+}
+
+class _LowStockProductsPanel extends StatelessWidget {
+  const _LowStockProductsPanel({required this.products});
+  final AsyncValue<List<ProductModel>> products;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: products.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) => const Text('Daftar stok minimum tidak dapat dimuat.'),
+        data: (items) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Produk stok minimum',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => context.go('/products?low_stock_only=true'),
+                  child: const Text('Lihat Semua'),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            if (items.isEmpty)
+              const Text('Tidak ada produk pada stok minimum.')
+            else
+              ...items.map(
+                (product) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text('${product.name} (${product.code})'),
+                      ),
+                      Text('Stok ${product.stock} / Min ${product.minimumStock}'),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _OwnerDashboard extends StatelessWidget {
@@ -334,11 +398,6 @@ class _OwnerDashboard extends StatelessWidget {
           Icons.remove_shopping_cart_outlined,
         ),
         _KpiCardData(
-          'Nilai persediaan terkini',
-          data.money('inventory_asset_value'),
-          Icons.inventory_2_outlined,
-        ),
-        _KpiCardData(
           'Request menunggu persetujuan',
           data.countDisplay('pending_purchase_requests'),
           Icons.pending_actions_outlined,
@@ -384,11 +443,6 @@ class _OwnerDashboard extends StatelessWidget {
           'Request menunggu persetujuan',
           data.countDisplay('pending_purchase_requests'),
           Icons.pending_actions_outlined,
-        ),
-        _KpiCardData(
-          'Nilai persediaan terkini',
-          data.money('inventory_asset_value'),
-          Icons.inventory_2_outlined,
         ),
       ],
     };

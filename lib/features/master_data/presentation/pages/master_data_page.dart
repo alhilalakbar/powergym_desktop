@@ -10,15 +10,20 @@ import 'package:powergym_desktop/core/theme/app_colors.dart';
 import 'package:powergym_desktop/shared/widgets/app_data_table.dart';
 import 'package:powergym_desktop/shared/widgets/feedback_dialog.dart';
 import 'package:powergym_desktop/shared/widgets/transaction_toolbar.dart';
-import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
-import 'package:powergym_desktop/features/master_data/data/repositories/master_data_repository.dart';
+import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/master_data_repository.dart';
 import 'package:powergym_desktop/features/master_data/presentation/providers/master_data_providers.dart';
 
 export '../providers/master_data_providers.dart';
 
 class MasterDataPage extends ConsumerStatefulWidget {
-  const MasterDataPage({required this.kind, super.key});
+  const MasterDataPage({
+    required this.kind,
+    this.initialLowStockOnly = false,
+    super.key,
+  });
   final String kind;
+  final bool initialLowStockOnly;
   @override
   ConsumerState<MasterDataPage> createState() => _MasterDataPageState();
 }
@@ -28,6 +33,7 @@ class _MasterDataPageState extends ConsumerState<MasterDataPage> {
   int page = 1;
   int? categoryFilter;
   bool loading = true;
+  late bool lowStockOnly;
   Object? error;
   PageResult<Object>? result;
   List<CategoryModel> categories = const [];
@@ -36,6 +42,7 @@ class _MasterDataPageState extends ConsumerState<MasterDataPage> {
   @override
   void initState() {
     super.initState();
+    lowStockOnly = widget.initialLowStockOnly;
     _load();
   }
 
@@ -61,6 +68,7 @@ class _MasterDataPageState extends ConsumerState<MasterDataPage> {
           page: page,
           search: search.text,
           categoryId: categoryFilter,
+          lowStockOnly: lowStockOnly,
         );
         result = data.cast<Object>();
         if (categories.isEmpty)
@@ -127,6 +135,18 @@ class _MasterDataPageState extends ConsumerState<MasterDataPage> {
                       _load();
                     },
                   ),
+                ),
+              if (widget.kind == 'products')
+                FilterChip(
+                  label: const Text('Stok minimum'),
+                  selected: lowStockOnly,
+                  onSelected: (selected) {
+                    setState(() {
+                      lowStockOnly = selected;
+                      page = 1;
+                    });
+                    _load();
+                  },
                 ),
             ],
             search: TextField(
@@ -296,9 +316,26 @@ class _MasterDataPageState extends ConsumerState<MasterDataPage> {
         ),
         AppTableColumn(
           label: 'Stok',
-          width: 70,
+          width: 100,
           numeric: true,
-          cell: (item, _) => text('${(item as ProductModel).stock}'),
+          cell: (item, _) {
+            final product = item as ProductModel;
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${product.stock}',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  'Minimum: ${product.minimumStock}',
+                  style: const TextStyle(fontSize: 10, color: Colors.grey),
+                ),
+              ],
+            );
+          },
         ),
         AppTableColumn(
           label: 'Aksi',
@@ -412,7 +449,14 @@ class _MasterDataForm extends StatefulWidget {
 
 class _MasterDataFormState extends State<_MasterDataForm> {
   final formKey = GlobalKey<FormState>();
-  late final TextEditingController code, name, price, minimum, phone, address;
+  late final TextEditingController code,
+      name,
+      price,
+      stock,
+      minimum,
+      maximum,
+      phone,
+      address;
   int? categoryId;
   bool saving = false;
   bool get editing => widget.item != null;
@@ -431,8 +475,12 @@ class _MasterDataFormState extends State<_MasterDataForm> {
           : '',
     );
     price = TextEditingController(text: item is ProductModel ? item.price : '');
+    stock = TextEditingController(text: item is ProductModel ? '' : '0');
     minimum = TextEditingController(
       text: item is ProductModel ? '${item.minimumStock}' : '',
+    );
+    maximum = TextEditingController(
+      text: item is ProductModel ? '${item.maximumStock}' : '1',
     );
     phone = TextEditingController(
       text: item is SupplierModel ? item.phone : '',
@@ -445,7 +493,17 @@ class _MasterDataFormState extends State<_MasterDataForm> {
 
   @override
   void dispose() {
-    for (final c in [code, name, price, minimum, phone, address]) c.dispose();
+    for (final c in [
+      code,
+      name,
+      price,
+      stock,
+      minimum,
+      maximum,
+      phone,
+      address,
+    ])
+      c.dispose();
     super.dispose();
   }
 
@@ -478,15 +536,17 @@ class _MasterDataFormState extends State<_MasterDataForm> {
         else
           await widget.repository.createCategory(name.text.trim());
       } else if (widget.kind == 'products') {
-        final payload = {
+        final payload = <String, dynamic>{
           'id_kategori_produk': categoryId,
           'nama_produk': name.text.trim(),
           'harga': double.parse(price.text),
           'stok_minimum': int.parse(minimum.text),
+          'stok_maksimum': int.parse(maximum.text),
           'status_produk': editing
               ? (widget.item as ProductModel).status
               : 'aktif',
         };
+        if (!editing) payload['stok'] = int.parse(stock.text);
         if (editing) {
           final old = (widget.item as ProductModel);
           await widget.repository.updateProduct(old.id, payload);
@@ -548,6 +608,14 @@ class _MasterDataFormState extends State<_MasterDataForm> {
                 ),
                 if (widget.kind == 'products') ...[
                   _categoryField(),
+                  if (!editing)
+                    TextFormField(
+                      controller: stock,
+                      decoration: const InputDecoration(labelText: 'Stok awal'),
+                      keyboardType: TextInputType.number,
+                      validator: (value) =>
+                          nonNegativeNumber(value, integer: true),
+                    ),
                   TextFormField(
                     controller: price,
                     decoration: const InputDecoration(labelText: 'Harga jual'),
@@ -562,6 +630,23 @@ class _MasterDataFormState extends State<_MasterDataForm> {
                     keyboardType: TextInputType.number,
                     validator: (value) =>
                         nonNegativeNumber(value, integer: true),
+                  ),
+                  TextFormField(
+                    controller: maximum,
+                    decoration: const InputDecoration(
+                      labelText: 'Stok maksimum',
+                    ),
+                    keyboardType: TextInputType.number,
+                    validator: (value) {
+                      final error = nonNegativeNumber(value, integer: true);
+                      if (error != null) return error;
+                      final parsed = int.parse(value!.trim());
+                      if (parsed < 1) return 'Stok maksimum minimal 1.';
+                      if (parsed < (int.tryParse(minimum.text.trim()) ?? 0)) {
+                        return 'Stok maksimum tidak boleh lebih kecil dari stok minimum.';
+                      }
+                      return null;
+                    },
                   ),
                 ],
                 if (widget.kind == 'suppliers') ...[

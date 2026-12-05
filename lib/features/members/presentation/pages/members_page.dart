@@ -11,8 +11,8 @@ import 'package:powergym_desktop/features/authentication/presentation/providers/
 import 'package:powergym_desktop/shared/widgets/app_data_table.dart';
 import 'package:powergym_desktop/shared/widgets/feedback_dialog.dart';
 import 'package:powergym_desktop/shared/widgets/transaction_toolbar.dart';
-import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
-import 'package:powergym_desktop/features/master_data/data/repositories/master_data_repository.dart';
+import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/master_data_repository.dart';
 import 'package:powergym_desktop/features/master_data/presentation/pages/master_data_page.dart';
 
 class MembersPage extends ConsumerStatefulWidget {
@@ -107,27 +107,7 @@ class _MembersPageState extends ConsumerState<MembersPage> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TransactionToolbar(
-          leading: IconButton(
-            tooltip: 'Refresh',
-            onPressed: loading ? null : _load,
-            icon: const Icon(Icons.refresh),
-          ),
-          center: FilledButton.icon(
-            onPressed: () => _openForm(),
-            icon: const Icon(Icons.add),
-            label: const Text('Tambah member'),
-          ),
-          search: TextField(
-            controller: searchController,
-            decoration: const InputDecoration(
-              labelText: 'Cari kode atau nama member',
-              prefixIcon: Icon(Icons.search),
-              isDense: true,
-            ),
-            onChanged: _onSearchChanged,
-          ),
-        ),
+        _toolbar(),
         const SizedBox(height: 16),
         Expanded(
           child: loading
@@ -160,6 +140,35 @@ class _MembersPageState extends ConsumerState<MembersPage> {
     });
   }
 
+  Widget _toolbar() {
+    final isOwner =
+        ref.watch(authControllerProvider).user?.navigationRole ==
+        NavigationRole.owner;
+    return TransactionToolbar(
+      leading: IconButton(
+        tooltip: 'Refresh',
+        onPressed: loading ? null : _load,
+        icon: const Icon(Icons.refresh),
+      ),
+      center: isOwner
+          ? null
+          : FilledButton.icon(
+              onPressed: () => _openForm(),
+              icon: const Icon(Icons.add),
+              label: const Text('Tambah member'),
+            ),
+      search: TextField(
+        controller: searchController,
+        decoration: const InputDecoration(
+          labelText: 'Cari kode atau nama member',
+          prefixIcon: Icon(Icons.search),
+          isDense: true,
+        ),
+        onChanged: _onSearchChanged,
+      ),
+    );
+  }
+
   Widget _content() {
     final items = result?.items ?? const <MemberModel>[];
     if (items.isEmpty)
@@ -170,9 +179,9 @@ class _MembersPageState extends ConsumerState<MembersPage> {
               : 'Member tidak ditemukan.',
         ),
       );
-    final isKasir =
-        ref.watch(authControllerProvider).user?.navigationRole ==
-        NavigationRole.kasir;
+    final role = ref.watch(authControllerProvider).user?.navigationRole;
+    final isOwner = role == NavigationRole.owner;
+    final isKasir = role == NavigationRole.kasir;
     return Column(
       children: [
         Expanded(
@@ -207,31 +216,32 @@ class _MembersPageState extends ConsumerState<MembersPage> {
                 cell: (item, _) =>
                     Text(formatDisplayDate(item.registrationDate)),
               ),
-              AppTableColumn(
-                label: 'Aksi',
-                width: 110,
-                cell: (item, _) => Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Tooltip(
-                      message: 'Edit',
-                      child: IconButton(
-                        icon: const Icon(Icons.edit_outlined, size: 19),
-                        onPressed: () => _openForm(item),
+              if (!isOwner)
+                AppTableColumn(
+                  label: 'Aksi',
+                  width: 110,
+                  cell: (item, _) => Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Tooltip(
+                        message: 'Edit',
+                        child: IconButton(
+                          icon: const Icon(Icons.edit_outlined, size: 19),
+                          onPressed: () => _openForm(item),
+                        ),
                       ),
-                    ),
-                    Tooltip(
-                      message: isKasir
-                          ? 'Kasir tidak memiliki akses untuk menonaktifkan member.'
-                          : 'Pindahkan ke Recycle Bin',
-                      child: IconButton(
-                        icon: const Icon(Icons.delete_outline, size: 19),
-                        onPressed: isKasir ? null : () => _deactivate(item),
+                      Tooltip(
+                        message: isKasir
+                            ? 'Kasir tidak memiliki akses untuk menonaktifkan member.'
+                            : 'Pindahkan ke Recycle Bin',
+                        child: IconButton(
+                          icon: const Icon(Icons.delete_outline, size: 19),
+                          onPressed: isKasir ? null : () => _deactivate(item),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
             ],
           ),
         ),

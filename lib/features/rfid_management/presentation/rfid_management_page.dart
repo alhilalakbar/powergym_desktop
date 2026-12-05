@@ -8,7 +8,7 @@ import '../../../core/formatters/date_time_formatter.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../shared/widgets/app_data_table.dart';
-import '../../master_data/data/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
 import '../../master_data/presentation/master_data_providers.dart';
 import '../../master_data/presentation/selection/member_selection.dart';
 import '../../../shared/selection/selection_field.dart';

@@ -183,7 +183,7 @@ void main() {
   });
 
   group('receiptDataFromVisit', () {
-    test('maps successful visit and excludes operator', () {
+    test('maps successful visit including operator', () {
       final visit = VisitModel(
         id: 1,
         code: 'VIS-001',
@@ -204,6 +204,7 @@ void main() {
       expect(data.transactionLines, isEmpty);
       expect(data.memberName, isNull);
       expect(data.memberCode, isNull);
+      expect(data.operatorName, visit.operatorName);
     });
 
     test('maps pending visit with null successfulAt', () {

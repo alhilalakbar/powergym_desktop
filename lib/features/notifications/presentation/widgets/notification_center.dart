@@ -73,11 +73,15 @@ class _DataState extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             title: Text(item.title),
             subtitle: Text(
-              '${item.message}\n${item.entityCode}',
+              item.type == 'stock_minimum'
+                  ? '${item.message}\n${item.productName} · Stok ${item.stockActual} / Min ${item.stockMinimum} · Kurang ${item.stockShortage} unit'
+                  : '${item.message}\n${item.entityCode}',
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
             ),
-            trailing: Text(item.status),
+            trailing: item.type == 'stock_minimum'
+                ? Text(item.status)
+                : Text(item.status),
             onTap: () => onNotificationTap(item),
           );
         },

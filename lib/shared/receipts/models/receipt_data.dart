@@ -44,6 +44,7 @@ class ReceiptData {
     required this.totalAmount,
     required this.memberName,
     required this.memberCode,
+    this.operatorName,
     required this.membershipPackage,
     required this.membershipDuration,
     required this.membershipDurationUnit,
@@ -61,6 +62,7 @@ class ReceiptData {
   final String totalAmount;
   final String? memberName;
   final String? memberCode;
+  final String? operatorName;
   final String? membershipPackage;
   final int? membershipDuration;
   final MembershipDurationUnit? membershipDurationUnit;
@@ -79,6 +81,7 @@ ReceiptData receiptDataFromSale(SaleModel sale) => ReceiptData(
   totalAmount: sale.total,
   memberName: null,
   memberCode: null,
+  operatorName: null,
   membershipPackage: null,
   membershipDuration: null,
   membershipDurationUnit: null,
@@ -112,6 +115,7 @@ ReceiptData receiptDataFromMembershipPayment(MembershipPaymentModel payment) {
     totalAmount: payment.amount,
     memberName: membership?.member?.name,
     memberCode: membership?.member?.code,
+    operatorName: null,
     membershipPackage: packageName,
     membershipDuration: duration,
     // MembershipPaymentService confirms the snapshot using addMonthsNoOverflow.
@@ -146,6 +150,7 @@ ReceiptData receiptDataFromVisit(VisitModel visit) => ReceiptData(
   totalAmount: visit.fee,
   memberName: null,
   memberCode: null,
+  operatorName: visit.operatorName,
   membershipPackage: null,
   membershipDuration: null,
   membershipDurationUnit: null,

@@ -127,6 +127,11 @@ class _ApplicationShellState extends ConsumerState<ApplicationShell>
   }
 
   void _openNotification(ActiveNotification item) {
+    if (item.type == 'stock_minimum') {
+      ref.read(activeNotificationControllerProvider.notifier).markRead(item);
+      context.go('/products');
+      return;
+    }
     context.go('/purchase-requests?openRequestId=${item.entityId}');
   }
 
@@ -146,7 +151,6 @@ class _ApplicationShellState extends ConsumerState<ApplicationShell>
     '/purchase-requests' => 'Permintaan Pembelian',
     '/stock-purchases' => 'Pembelian Stok',
     '/receiving' => 'Penerimaan Barang',
-    '/opening-stock' => 'Stok Awal',
     '/reports/purchases' => 'Laporan Pembelian Stok',
     _ => _activeNavigationItem(location)?.label ?? 'Dashboard',
   };

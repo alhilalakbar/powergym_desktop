@@ -13,7 +13,7 @@ import 'package:powergym_desktop/features/reports/presentation/providers/reports
 import 'package:powergym_desktop/features/reports/presentation/widgets/report_period_filter.dart';
 import 'package:powergym_desktop/features/reports/presentation/widgets/report_state_views.dart';
 import 'package:powergym_desktop/shared/selection/selection_dialog.dart';
-import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
 import 'package:powergym_desktop/features/rfid_management/data/models/rfid_management_models.dart';
 import 'package:powergym_desktop/features/user_management/data/models/user_management_models.dart';
 import 'package:powergym_desktop/features/reports/presentation/selection/checkin_selection_sources.dart';

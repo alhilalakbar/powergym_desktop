@@ -1,10 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:powergym_desktop/shared/receipts/models/receipt_data.dart';
 import 'package:powergym_desktop/shared/receipts/transaction_receipt_document.dart';
-import 'package:powergym_desktop/features/visits/presentation/receipts/visit_receipt_document.dart';
 import 'package:powergym_desktop/shared/receipts/receipt_layout_metrics.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('wraps using the PDF font metrics rather than character count', () {
     final short = ReceiptLayoutMetrics.wrappedLineCount('POWER GYM', 144);
     final long = ReceiptLayoutMetrics.wrappedLineCount(
@@ -104,7 +105,7 @@ void main() {
         transactionLines: const [],
       );
 
-      final document = await VisitReceiptDocument.fromReceiptData(
+      final document = await TransactionReceiptDocument.fromReceiptData(
         data,
         paperWidthMm: 80,
       );

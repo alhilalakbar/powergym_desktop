@@ -235,11 +235,6 @@ class _OwnerDashboard extends StatelessWidget {
         Icons.trending_up_outlined,
       ),
       _KpiCardData(
-        'Nilai persediaan terkini',
-        data.money('inventory_asset_value'),
-        Icons.inventory_2_outlined,
-      ),
-      _KpiCardData(
         'Request menunggu persetujuan',
         '${data.count('pending_purchase_requests')}',
         Icons.pending_actions_outlined,

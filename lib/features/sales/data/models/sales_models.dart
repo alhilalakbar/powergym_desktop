@@ -1,4 +1,4 @@
-import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
 
 class SaleDetailModel {
   const SaleDetailModel({
@@ -8,12 +8,16 @@ class SaleDetailModel {
     required this.unitPrice,
     required this.subtotal,
     this.hpp,
+    this.hppComplete = false,
+    this.hppStatus,
     this.product,
   });
 
   final int id, productId, quantity;
   final String unitPrice, subtotal;
   final String? hpp;
+  final bool hppComplete;
+  final String? hppStatus;
   final ProductModel? product;
 
   factory SaleDetailModel.fromJson(Object? value) {
@@ -25,6 +29,8 @@ class SaleDetailModel {
       unitPrice: '${map['harga_jual_satuan'] ?? ''}',
       subtotal: '${map['subtotal'] ?? ''}',
       hpp: map['hpp_satuan']?.toString(),
+      hppComplete: map['hpp_complete'] as bool? ?? map['hpp_satuan'] != null,
+      hppStatus: map['hpp_status']?.toString(),
       product: map['produk'] == null
           ? null
           : ProductModel.fromJson(map['produk']),

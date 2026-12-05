@@ -20,8 +20,11 @@ import 'package:powergym_desktop/shared/utils/ui_copy.dart';
 import 'package:powergym_desktop/features/visits/data/models/visit_models.dart';
 import 'package:powergym_desktop/features/visits/presentation/providers/visit_providers.dart';
 import 'package:powergym_desktop/features/visits/presentation/receipts/visit_print_service.dart';
-import 'package:powergym_desktop/features/visits/presentation/widgets/visit_receipt.dart';
 import 'package:powergym_desktop/shared/receipts/models/receipt_data.dart';
+import 'package:powergym_desktop/shared/receipts/receipt_viewer_dialog.dart';
+import 'package:powergym_desktop/shared/receipts/receipt_esc_pos_renderer.dart';
+import 'package:powergym_desktop/shared/receipts/transaction_print_service.dart';
+import 'package:powergym_desktop/shared/receipts/transaction_receipt_document.dart';
 
 class VisitsPage extends ConsumerStatefulWidget {
   const VisitsPage({super.key});
@@ -247,8 +250,8 @@ class _VisitsPageState extends ConsumerState<VisitsPage> {
                       ),
                     if (item.status == 'berhasil')
                       IconButton(
-                        tooltip: 'Cetak bukti pembayaran',
-                        onPressed: () => _showReceipt(context, item),
+                        tooltip: 'Cetak struk',
+                        onPressed: () => _printVisit(context, item),
                         icon: const Icon(Icons.print_outlined),
                       ),
                     if (isKasir && item.status == 'pending') ...[
@@ -349,6 +352,28 @@ class _VisitsPageState extends ConsumerState<VisitsPage> {
     }
   }
 
+  Future<void> _printVisit(BuildContext context, VisitModel item) async {
+    try {
+      final visit = await ref.read(visitRepositoryProvider).visit(item.id);
+      final receiptData = receiptDataFromVisit(visit);
+      final bytes = await ReceiptEscPosRenderer.render(receiptData);
+      final result = await TransactionPrintService.printEscPosReceipt(bytes);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(result.message ?? result.status.name)),
+        );
+      }
+    } catch (error) {
+      if (context.mounted) {
+        await AppFeedback.showException(
+          context,
+          title: 'Cetak Struk Gagal',
+          error: error,
+        );
+      }
+    }
+  }
+
   Future<void> _cancel(VisitModel visit) async {
     final result = await ref
         .read(visitMutationProvider.notifier)
@@ -405,13 +430,6 @@ class _VisitsPageState extends ConsumerState<VisitsPage> {
     }
   }
 
-  Future<void> _showReceipt(BuildContext context, VisitModel visit) async {
-    await showDialog<void>(
-      context: context,
-      builder: (_) => _VisitReceiptDialog(visit: visit),
-    );
-  }
-
   String _printStatus(PrintJobStatus status) => switch (status) {
     PrintJobStatus.submitted => 'Print job diterima spooler.',
     PrintJobStatus.rejected => 'Print job ditolak.',
@@ -451,58 +469,6 @@ class _ProofUploadDialog extends StatelessWidget {
       FilledButton(
         onPressed: () => Navigator.pop(context, true),
         child: const Text('Unggah'),
-      ),
-    ],
-  );
-}
-
-class _VisitReceiptDialog extends StatelessWidget {
-  const _VisitReceiptDialog({required this.visit});
-
-  final VisitModel visit;
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Bukti Pembayaran Visit'),
-    content: SingleChildScrollView(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border.all(color: Theme.of(context).colorScheme.outline),
-        ),
-        child: VisitReceipt(data: receiptDataFromVisit(visit)),
-      ),
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: const Text('Tutup'),
-      ),
-      FilledButton.icon(
-        onPressed: () async {
-          try {
-            final result = await SystemVisitPrintService().print(
-              visit,
-              reprint: true,
-            );
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(result.message ?? 'Print job diproses.'),
-                ),
-              );
-            }
-          } catch (error) {
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Print gagal: ${describeException(error)}'),
-                ),
-              );
-            }
-          }
-        },
-        icon: const Icon(Icons.print_outlined),
-        label: const Text('Kirim ke printer'),
       ),
     ],
   );
@@ -591,18 +557,14 @@ class _VisitDetailDialogState extends ConsumerState<_VisitDetailDialog> {
             label: const Text('Lihat bukti pembayaran'),
           ),
         ),
-      if (visit.status == 'berhasil')
-        Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            onPressed: () => showDialog<void>(
-              context: context,
-              builder: (_) => _VisitReceiptDialog(visit: visit),
-            ),
-            icon: const Icon(Icons.print_outlined),
-            label: const Text('Cetak bukti pembayaran'),
-          ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: OutlinedButton.icon(
+          onPressed: () => _showReceipt(context, visit),
+          icon: const Icon(Icons.receipt_long_outlined),
+          label: const Text('Lihat Nota'),
         ),
+      ),
     ],
   );
 
@@ -621,6 +583,23 @@ class _VisitDetailDialogState extends ConsumerState<_VisitDetailDialog> {
       ],
     ),
   );
+
+  Future<void> _showReceipt(BuildContext context, VisitModel visit) async {
+    final receiptData = receiptDataFromVisit(visit);
+    final document = await TransactionReceiptDocument.fromReceiptData(
+      receiptData,
+    );
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => ReceiptViewerDialog(
+        document: document,
+        receiptData: receiptData,
+        title: 'Nota ${visit.code}',
+        filename: 'visit-${visit.code}',
+      ),
+    );
+  }
 }
 
 class _VisitProofPreviewDialog extends ConsumerStatefulWidget {

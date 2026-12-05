@@ -8,8 +8,8 @@ import 'dart:async';
 import 'package:powergym_desktop/shared/widgets/feedback_dialog.dart';
 import 'package:powergym_desktop/shared/widgets/app_data_table.dart';
 import 'package:powergym_desktop/shared/widgets/transaction_toolbar.dart';
-import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
-import 'package:powergym_desktop/features/master_data/data/repositories/master_data_repository.dart';
+import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/master_data_repository.dart';
 import 'package:powergym_desktop/features/master_data/presentation/pages/master_data_page.dart';
 
 class MembershipPackagesPage extends ConsumerStatefulWidget {

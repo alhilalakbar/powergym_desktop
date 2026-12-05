@@ -1,5 +1,5 @@
 import 'package:powergym_desktop/core/network/api_client.dart';
-import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
 import 'package:powergym_desktop/features/purchasing/stock_purchases/data/models/stock_purchase_models.dart';
 import 'package:powergym_desktop/shared/models/pagination.dart';
 

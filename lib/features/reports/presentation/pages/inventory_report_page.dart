@@ -38,9 +38,6 @@ class _InventoryReportPageState extends ConsumerState<InventoryReportPage> {
           'Total Unit': data.summary['total_units'],
           'Stok Menipis': data.summary['low_stock_products'],
           'Stok Habis': data.summary['out_of_stock_products'],
-          'Nilai Aset': formatRupiahValue(
-            '${data.summary['asset_value'] ?? 0}',
-          ),
         },
       ),
       const SizedBox(height: 24),

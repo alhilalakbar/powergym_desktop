@@ -113,7 +113,7 @@ class _NotificationButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final count = state.asData?.value.items.length ?? 0;
+    final count = state.asData?.value.unreadCount ?? 0;
     return PopupMenuButton<void>(
       tooltip: 'Notifikasi',
       offset: const Offset(0, 54),
