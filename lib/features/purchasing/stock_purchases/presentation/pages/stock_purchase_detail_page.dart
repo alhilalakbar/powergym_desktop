@@ -15,7 +15,7 @@ import 'dart:math';
 import 'package:powergym_desktop/shared/widgets/app_data_table.dart';
 import 'package:powergym_desktop/shared/widgets/feedback_dialog.dart';
 import 'package:powergym_desktop/shared/selection/selection_field.dart';
-import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
 import 'package:powergym_desktop/features/master_data/presentation/selection/selection_providers.dart';
 import 'package:powergym_desktop/features/purchasing/requests/presentation/providers/purchase_request_providers.dart';
 import 'package:powergym_desktop/features/purchasing/stock_purchases/data/models/stock_purchase_models.dart';

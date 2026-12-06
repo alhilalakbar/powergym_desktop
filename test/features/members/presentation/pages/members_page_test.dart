@@ -8,8 +8,8 @@ import 'package:powergym_desktop/features/authentication/domain/auth_user.dart';
 import 'package:powergym_desktop/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:powergym_desktop/features/authentication/presentation/providers/auth_controller.dart';
 import 'package:powergym_desktop/features/authentication/presentation/providers/auth_state.dart';
-import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
-import 'package:powergym_desktop/features/master_data/data/master_data_repository.dart';
+import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/repositories/master_data_repository.dart';
 import 'package:powergym_desktop/features/master_data/presentation/providers/master_data_providers.dart';
 import 'package:powergym_desktop/features/members/presentation/pages/members_page.dart';
 

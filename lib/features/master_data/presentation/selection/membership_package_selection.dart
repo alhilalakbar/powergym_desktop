@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:powergym_desktop/shared/selection/selection_data_source.dart';
 import 'package:powergym_desktop/shared/widgets/app_data_table.dart';
 import 'package:powergym_desktop/features/membership_transactions/data/repositories/membership_transaction_repository.dart';
-import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
 
 class MembershipPackageSelectionDataSource
     implements SelectionDataSource<MembershipPackageModel> {

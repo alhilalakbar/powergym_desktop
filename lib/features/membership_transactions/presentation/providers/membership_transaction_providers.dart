@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:powergym_desktop/core/network/network_providers.dart';
-import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
 import 'package:powergym_desktop/features/membership_transactions/data/models/membership_transaction_models.dart';
 import 'package:powergym_desktop/features/membership_transactions/data/repositories/membership_transaction_repository.dart';
 

@@ -9,7 +9,7 @@ import 'package:powergym_desktop/core/formatters/date_time_formatter.dart';
 import 'package:powergym_desktop/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:powergym_desktop/features/dashboard/data/models/dashboard_models.dart';
 import 'package:powergym_desktop/features/dashboard/presentation/providers/dashboard_providers.dart';
-import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
 import 'package:go_router/go_router.dart';
 
 class DashboardPage extends ConsumerStatefulWidget {
@@ -60,7 +60,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                   : 'Dashboard tidak dapat dimuat.',
               onRetry: () => ref.invalidate(dashboardProvider(_dashboardQuery)),
             ),
-              data: (data) => _DashboardContent(
+            data: (data) => _DashboardContent(
               data: data,
               role: role,
               period: _period,
@@ -73,10 +73,10 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
               onRefresh: () =>
                   ref.invalidate(dashboardProvider(_dashboardQuery)),
               ownerSection: _ownerSection,
-                onOwnerSectionChanged: (value) =>
-                    setState(() => _ownerSection = value),
-                lowStockProducts: lowStockProducts,
-              ),
+              onOwnerSectionChanged: (value) =>
+                  setState(() => _ownerSection = value),
+              lowStockProducts: lowStockProducts,
+            ),
           ),
         ],
       ),
@@ -265,7 +265,9 @@ class _LowStockProductsPanel extends StatelessWidget {
                       Expanded(
                         child: Text('${product.name} (${product.code})'),
                       ),
-                      Text('Stok ${product.stock} / Min ${product.minimumStock}'),
+                      Text(
+                        'Stok ${product.stock} / Min ${product.minimumStock}',
+                      ),
                     ],
                   ),
                 ),

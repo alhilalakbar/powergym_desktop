@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:powergym_desktop/shared/selection/selection_data_source.dart';
 import 'package:powergym_desktop/shared/widgets/app_data_table.dart';
-import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
-import 'package:powergym_desktop/features/master_data/data/master_data_repository.dart';
+import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/repositories/master_data_repository.dart';
 import 'package:powergym_desktop/features/rfid_management/data/models/rfid_management_models.dart';
 import 'package:powergym_desktop/features/rfid_management/data/repositories/rfid_management_repository.dart';
 import 'package:powergym_desktop/features/user_management/data/models/user_management_models.dart';

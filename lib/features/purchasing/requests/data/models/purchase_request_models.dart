@@ -1,4 +1,4 @@
-import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
 
 class PurchaseRequestDetailModel {
   const PurchaseRequestDetailModel({

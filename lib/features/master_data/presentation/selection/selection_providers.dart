@@ -1,8 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:powergym_desktop/shared/selection/selection_data_source.dart';
-import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
-
+import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
 import 'package:powergym_desktop/features/membership_transactions/presentation/providers/membership_transaction_providers.dart';
 import 'package:powergym_desktop/features/master_data/presentation/providers/master_data_providers.dart';
 import 'package:powergym_desktop/features/master_data/presentation/selection/member_selection.dart';
@@ -13,8 +12,9 @@ import 'package:powergym_desktop/features/master_data/presentation/selection/sup
 
 final memberSelectionDataSourceProvider =
     Provider<SelectionDataSource<MemberModel>>(
-  (ref) => MemberSelectionDataSource(ref.watch(masterDataRepositoryProvider)),
-);
+      (ref) =>
+          MemberSelectionDataSource(ref.watch(masterDataRepositoryProvider)),
+    );
 
 final membershipPackageSelectionDataSourceProvider =
     Provider<SelectionDataSource<MembershipPackageModel>>(
@@ -25,8 +25,9 @@ final membershipPackageSelectionDataSourceProvider =
 
 final productSelectionDataSourceProvider =
     Provider<SelectionDataSource<ProductModel>>(
-  (ref) => ProductSelectionDataSource(ref.watch(masterDataRepositoryProvider)),
-);
+      (ref) =>
+          ProductSelectionDataSource(ref.watch(masterDataRepositoryProvider)),
+    );
 
 final cashierProductSelectionDataSourceProvider =
     Provider<SelectionDataSource<ProductModel>>(

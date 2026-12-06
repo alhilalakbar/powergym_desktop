@@ -1,5 +1,5 @@
 import 'package:powergym_desktop/core/network/api_client.dart';
-import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
 import 'package:powergym_desktop/features/sales/data/models/sales_models.dart';
 
 class SalesRepository {

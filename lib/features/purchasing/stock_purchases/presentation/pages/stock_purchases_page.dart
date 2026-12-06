@@ -10,7 +10,7 @@ import 'package:powergym_desktop/core/formatters/date_time_formatter.dart';
 import 'package:powergym_desktop/shared/widgets/app_data_table.dart';
 import 'package:powergym_desktop/shared/widgets/feedback_dialog.dart';
 import 'package:powergym_desktop/shared/widgets/transaction_toolbar.dart';
-import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
 import 'package:powergym_desktop/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:powergym_desktop/core/navigation/app_navigation.dart';
 import 'package:powergym_desktop/features/purchasing/stock_purchases/data/models/stock_purchase_models.dart';

@@ -12,7 +12,7 @@ import 'package:powergym_desktop/shared/widgets/app_data_table.dart';
 import 'package:powergym_desktop/shared/widgets/feedback_dialog.dart';
 import 'package:powergym_desktop/shared/widgets/transaction_toolbar.dart';
 import 'package:powergym_desktop/shared/utils/ui_copy.dart';
-import 'package:powergym_desktop/features/master_data/data/master_data_models.dart';
+import 'package:powergym_desktop/features/master_data/data/models/master_data_models.dart';
 import 'package:powergym_desktop/features/master_data/presentation/selection/selection_providers.dart';
 import 'package:powergym_desktop/shared/selection/selection_dialog.dart';
 import 'package:powergym_desktop/features/sales/data/models/sales_models.dart';
