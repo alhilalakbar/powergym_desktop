@@ -19,8 +19,6 @@ class _MembershipReportPageState extends ConsumerState<MembershipReportPage> {
     final state = ref.watch(membershipReportProvider(query));
     return _ReportFrame(
       title: 'Laporan Membership',
-      description:
-          'Ringkasan member, membership, dan pembayaran berdasarkan periode.',
       period: period,
       onPeriod: (p) => setState(() {
         period = p;

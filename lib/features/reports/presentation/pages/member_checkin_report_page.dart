@@ -40,7 +40,6 @@ class _CheckinReportPageState extends ConsumerState<CheckinReportPage> {
     final state = ref.watch(checkinReportProvider(query));
     return _ReportFrame(
       title: 'Laporan Check-in Member',
-      description: 'Aktivitas check-in yang berhasil dicatat oleh sistem.',
       period: period,
       onPeriod: (p) => setState(() {
         period = p;

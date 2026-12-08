@@ -64,8 +64,6 @@ class _MembershipPaymentsPageState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _pageHeader(context),
-          const SizedBox(height: AppSpacing.lg),
           _tableToolbar(loading: state.isLoading),
           const SizedBox(height: AppSpacing.lg),
           Expanded(
@@ -83,23 +81,6 @@ class _MembershipPaymentsPageState
       ),
     );
   }
-
-  Widget _pageHeader(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Kelola pembuatan dan verifikasi pembayaran membership member.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
 
   Widget _tableToolbar({required bool loading}) => TransactionToolbar(
     leading: Row(

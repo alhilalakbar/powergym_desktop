@@ -25,7 +25,6 @@ part './inventory_report_page.dart';
 class _ReportFrame extends StatelessWidget {
   const _ReportFrame({
     required this.title,
-    required this.description,
     required this.period,
     required this.onPeriod,
     required this.child,
@@ -37,7 +36,7 @@ class _ReportFrame extends StatelessWidget {
     this.exportRfidId,
     this.showHeader = true,
   });
-  final String title, description;
+  final String title;
   final ReportPeriod? period;
   final ValueChanged<ReportPeriod>? onPeriod;
   final Widget child;

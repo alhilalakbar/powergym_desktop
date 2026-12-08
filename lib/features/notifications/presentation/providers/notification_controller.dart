@@ -137,15 +137,7 @@ class ActiveNotificationController
         return const ActiveNotificationState.empty();
       }
       final visible = role == NavigationRole.admin
-          ? _store!.filterUnacknowledged(
-              userId,
-              items.where(
-                (item) =>
-                    item.status == 'disetujui' || item.status == 'ditolak',
-              ),
-              requestId: (item) => item.entityId,
-              status: (item) => item.status,
-            )
+          ? _adminVisibleItems(userId, items)
           : items
                 .where((item) => item.status == 'pending')
                 .toList(growable: false);
@@ -156,6 +148,26 @@ class ActiveNotificationController
         _inFlightGeneration = null;
       }
     }
+  }
+
+  List<ActiveNotification> _adminVisibleItems(
+    int userId,
+    List<ActiveNotification> items,
+  ) {
+    final lowStock = items.where((item) => item.type == 'stock_minimum');
+    final purchaseRequests = items.where(
+      (item) =>
+          item.type.startsWith('purchase_request_') &&
+          (item.status == 'disetujui' || item.status == 'ditolak'),
+    );
+    final unacknowledgedPurchaseRequests = _store!.filterUnacknowledged(
+      userId,
+      purchaseRequests,
+      requestId: (item) => item.entityId,
+      status: (item) => item.status,
+    );
+
+    return [...lowStock, ...unacknowledgedPurchaseRequests];
   }
 
   bool _isCurrent(int userId, int generation) =>

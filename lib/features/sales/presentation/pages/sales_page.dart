@@ -58,11 +58,6 @@ class _SalesPageState extends ConsumerState<SalesPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Kelola transaksi penjualan produk kasir.',
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 16),
           TransactionToolbar(
             leading: IconButton(
               tooltip: 'Refresh',

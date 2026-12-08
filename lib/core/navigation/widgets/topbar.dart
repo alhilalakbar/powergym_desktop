@@ -117,6 +117,7 @@ class _NotificationButton extends StatelessWidget {
     return PopupMenuButton<void>(
       tooltip: 'Notifikasi',
       offset: const Offset(0, 54),
+      onOpened: onRefresh,
       itemBuilder: (context) => [
         PopupMenuItem<void>(
           enabled: false,

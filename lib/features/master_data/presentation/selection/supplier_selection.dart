@@ -47,11 +47,6 @@ class SupplierSelectionDataSource
       width: 240,
       cell: (item, _) => Text(item.address ?? '—'),
     ),
-    AppTableColumn(
-      label: 'Status',
-      width: 110,
-      cell: (item, _) => AppStatusBadge(item.status),
-    ),
   ];
 
   @override

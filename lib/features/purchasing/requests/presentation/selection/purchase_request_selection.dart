@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:powergym_desktop/core/formatters/date_time_formatter.dart';
 import 'package:powergym_desktop/shared/selection/selection_data_source.dart';
 import 'package:powergym_desktop/shared/widgets/app_data_table.dart';
 import 'package:powergym_desktop/features/purchasing/requests/data/models/purchase_request_models.dart';
@@ -42,7 +43,7 @@ class PurchaseRequestSelectionDataSource
     AppTableColumn(
       label: 'Tanggal',
       width: 150,
-      cell: (item, _) => Text(item.date),
+      cell: (item, _) => Text(formatApiDate(item.date)),
     ),
     AppTableColumn(
       label: 'Pengaju',

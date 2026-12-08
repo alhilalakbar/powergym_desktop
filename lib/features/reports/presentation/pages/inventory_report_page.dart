@@ -14,7 +14,6 @@ class _InventoryReportPageState extends ConsumerState<InventoryReportPage> {
     final state = ref.watch(inventoryReportProvider(page));
     return _ReportFrame(
       title: 'Laporan Persediaan',
-      description: 'Snapshot kondisi persediaan saat ini berdasarkan batch yang masih tersisa. Bukan histori mutasi stok.',
       period: null,
       onPeriod: null,
       module: 'inventory',
